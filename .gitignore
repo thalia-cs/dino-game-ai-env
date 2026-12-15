@@ -1,0 +1,15 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# local high score, trained models
+highscore.txt
+ppo_dino.zip
+
+.DS_Store
+.vscode/
