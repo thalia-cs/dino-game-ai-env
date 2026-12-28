@@ -11,12 +11,14 @@ it seedable, makes the obstacles a lot less predictable, and adds a Gymnasium
 environment. You can still just play it with the keyboard.
 
 There are no trained models in here: just the environment, a rule-based bot
-to beat, and a small Stable-Baselines3 script to get you started.
+to beat, and a small Stable-Baselines3 script to get you started. For a trained
+one, see [train_ai_dino](https://github.com/thalia-cs/train_ai_dino).
 
 **中文簡介：** 這是 Chrome 離線小恐龍遊戲的 Pygame 版本，從 MaxRohowsky 的專案 fork 而來。
 我修了原本的一些 bug，改成固定時間步長、可以指定亂數種子，讓障礙物更多變（不同高度的鳥、隨機間距、同時好幾個障礙物），
 並包了一層 Gymnasium 環境，可以直接拿 Stable-Baselines3 之類的工具來訓練。鍵盤一樣可以正常遊玩。
-專案裡沒有訓練好的模型，只有環境、一個規則式 bot 當比較基準，跟一個訓練範例腳本。
+專案裡沒有訓練好的模型，只有環境、一個規則式 bot 當比較基準，跟一個訓練範例腳本；
+訓練好的 AI 放在 [train_ai_dino](https://github.com/thalia-cs/train_ai_dino)。
 
 ## Setup
 
@@ -163,7 +165,8 @@ rule bot  :  4858.6 steps on average
 ```
 
 So PPO learns to clear a fair number of obstacles but is nowhere near the
-rule bot yet. Plenty of room to play with.
+rule bot yet. Plenty of room to play with. (What did beat the rule bot was
+imitation learning, in [train_ai_dino](https://github.com/thalia-cs/train_ai_dino).)
 
 One thing I learned the hard way: use `frame_skip`.
 `gym.make("ChromeDino-v0", frame_skip=4)` repeats each action for 4 game steps.
