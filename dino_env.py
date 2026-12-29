@@ -24,6 +24,7 @@ from main import (
     SCREEN_WIDTH,
     Dinosaur,
     Game,
+    KeyDisplay,
     Obstacle,
     load_assets,
 )
@@ -157,6 +158,7 @@ class DinoEnv:
         self.collision_reward = collision_reward
         self.game = Game(load_assets(), seed=seed)
         self.steps = 0
+        self._keys = KeyDisplay("AI")
         self._surface = None
         self._font = None
         self._clock = None
@@ -164,6 +166,7 @@ class DinoEnv:
     def reset(self, seed=None):
         self.game.reset(seed)
         self.steps = 0
+        self._keys.reset()
         state = self.game.get_state()
         if self.render_mode == "human":
             self.render()
@@ -176,6 +179,7 @@ class DinoEnv:
             raise RuntimeError("Episode is over, call reset() first")
 
         crashed = self.game.update(action)
+        self._keys.update(action)
         self.steps += 1
         state = self.game.get_state()
 
@@ -205,6 +209,9 @@ class DinoEnv:
 
         self.game.draw(self._surface, self._font)
         if self.render_mode == "human":
+            # Not in rgb_array frames: those are for learning from pixels, and
+            # shouldn't give away the last action.
+            self._keys.draw(self._surface, self._font)
             pygame.event.pump()  # keeps the window from freezing
             pygame.display.flip()
             self._clock.tick(self.render_fps)

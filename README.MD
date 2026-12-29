@@ -77,6 +77,8 @@ python main.py --agent rule
 - Short delay before you can restart after dying, so mashing jump doesn't
   skip the game-over screen.
 - Pause, Esc to quit, saved high score.
+- The up and down keys are drawn in the top left corner and light up when
+  they're pressed, so you can see what you, or the AI, are doing.
 
 ## Using it from code
 

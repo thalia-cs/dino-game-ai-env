@@ -20,6 +20,7 @@ from main import (
     SCREEN_WIDTH,
     Dinosaur,
     Game,
+    KeyDisplay,
     Obstacle,
     get_keyboard_action,
     load_assets,
@@ -152,6 +153,30 @@ class GameTests(unittest.TestCase):
         for action in actions:
             game.update(action)
         self.assertEqual(game.get_state(), twin.get_state())
+
+    def test_key_display_lights_up_and_fades(self):
+        def brightness(keys, key):
+            surface = pygame.Surface((200, 200))
+            surface.fill((255, 255, 255))
+            keys.draw(surface, pygame.font.Font(None, 20))
+            return surface.get_at((keys.X + 6, keys.Y[key] + 6))[0]  # beside the arrow
+
+        pygame.font.init()
+        keys = KeyDisplay("AI")
+        self.assertEqual(brightness(keys, JUMP), 255)
+        keys.update(JUMP)
+        seen = [brightness(keys, JUMP)]
+        self.assertEqual(brightness(keys, DUCK), 255)
+        for _ in range(keys.FADE_STEPS):
+            keys.update(RUN)
+            seen.append(brightness(keys, JUMP))
+        self.assertEqual(seen, sorted(seen))
+        self.assertLess(seen[0], 100)
+        self.assertEqual(seen[-1], 255)
+        keys.update(DUCK)
+        self.assertLess(brightness(keys, DUCK), 100)
+        keys.reset()
+        self.assertEqual(brightness(keys, DUCK), 255)
 
     def test_high_score_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:

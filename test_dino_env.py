@@ -123,6 +123,9 @@ class DinoEnvTests(unittest.TestCase):
         frame = env.render()
         self.assertEqual(frame.shape, (600, 1100, 3))
         self.assertEqual(str(frame.dtype), "uint8")
+        # the keys are for people watching, not for learning from pixels
+        env._keys.update(JUMP)
+        self.assertTrue((env.render() == frame).all())
 
 
 class RuleBasedPolicyTests(unittest.TestCase):

@@ -38,6 +38,7 @@ HIGH_SCORE_FILE = BASE_DIR / "highscore.txt"
 
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
+GRAY = (83, 83, 83)
 
 RUN = 0
 JUMP = 1
@@ -340,6 +341,47 @@ class Game:
         surface.blit(score_label, score_label.get_rect(center=(1000, 50)))
 
 
+class KeyDisplay:
+    """The up and down keys in the corner, showing what the player is pressing.
+
+    An AI often taps a key for a single step, too short to see. So a key goes
+    dark while it's pressed and then fades out over a few steps.
+    """
+
+    FADE_STEPS = 6
+    SIZE = 48
+    X = 20  # left of the dino, so a jump never covers it
+    Y = {JUMP: 42, DUCK: 96}
+
+    def __init__(self, player):
+        self.player = player  # "You" or "AI"
+        self.reset()
+
+    def reset(self):
+        self.steps_ago = {JUMP: self.FADE_STEPS, DUCK: self.FADE_STEPS}
+
+    def update(self, action):
+        """Call once per game step with the action that was used."""
+        for key in self.steps_ago:
+            released = min(self.steps_ago[key] + 1, self.FADE_STEPS)
+            self.steps_ago[key] = 0 if key == action else released
+
+    def draw(self, surface, font):
+        label = font.render(self.player, True, GRAY)
+        surface.blit(label, label.get_rect(center=(self.X + self.SIZE // 2, 24)))
+        for key, y in self.Y.items():
+            steps_ago = self.steps_ago[key]
+            strength = 1 if steps_ago == 0 else 0.6 * (1 - steps_ago / self.FADE_STEPS)
+            fill = [round(255 + (gray - 255) * strength) for gray in GRAY]
+            rect = pygame.Rect(self.X, y, self.SIZE, self.SIZE)
+            pygame.draw.rect(surface, fill, rect, border_radius=8)
+            pygame.draw.rect(surface, GRAY, rect, width=2, border_radius=8)
+            tip = -9 if key == JUMP else 9
+            x, y = rect.center
+            arrow = [(x, y + tip), (x - 11, y - tip), (x + 11, y - tip)]
+            pygame.draw.polygon(surface, WHITE if strength > 0.5 else GRAY, arrow)
+
+
 def draw_centered(surface, font, text, dy=0):
     label = font.render(text, True, BLACK)
     surface.blit(label, label.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + dy)))
@@ -430,6 +472,7 @@ def main(seed=None, render_fps=FPS, agent=None):
     menu_font = pygame.font.Font("freesansbold.ttf", 30)
     game = Game(assets, seed=seed, high_score=load_high_score())
     saved_high_score = game.high_score
+    keys = KeyDisplay("AI" if agent else "You")
 
     state = "menu"  # menu / playing / paused / game_over
     death_count = 0
@@ -454,6 +497,7 @@ def main(seed=None, render_fps=FPS, agent=None):
                 and pygame.time.get_ticks() - died_at >= RESTART_DELAY_MS
             ):
                 game.reset()
+                keys.reset()
                 state = "playing"
                 entered_playing = True
 
@@ -465,6 +509,7 @@ def main(seed=None, render_fps=FPS, agent=None):
         )
         while state == "playing" and accumulator >= FIXED_TIMESTEP:
             action = agent(game.get_state()) if agent else get_keyboard_action()
+            keys.update(action)
             if game.update(action):
                 death_count += 1
                 died_at = pygame.time.get_ticks()
@@ -477,8 +522,10 @@ def main(seed=None, render_fps=FPS, agent=None):
 
         if state == "playing":
             game.draw(surface, score_font)
+            keys.draw(surface, score_font)
         elif state == "paused":
             game.draw(surface, score_font)
+            keys.draw(surface, score_font)
             draw_centered(surface, menu_font, "Paused - press P to resume")
         else:
             draw_menu(surface, assets, menu_font, death_count, game.points, game.high_score)
