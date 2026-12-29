@@ -11,14 +11,17 @@ it seedable, makes the obstacles a lot less predictable, and adds a Gymnasium
 environment. You can still just play it with the keyboard.
 
 There are no trained models in here: just the environment, a rule-based bot
-to beat, and a small Stable-Baselines3 script to get you started. For a trained
-one, see [train_ai_dino](https://github.com/thalia-cs/train_ai_dino).
+to beat, and a small Stable-Baselines3 script to get you started. I put the
+trained ones in their own repos: [train_ai_dino](https://github.com/thalia-cs/train_ai_dino)
+learned from a teacher, [train_ai_dino_rl](https://github.com/thalia-cs/train_ai_dino_rl)
+with reinforcement learning.
 
 **中文簡介：** 這是 Chrome 離線小恐龍遊戲的 Pygame 版本，從 MaxRohowsky 的專案 fork 而來。
 我修了原本的一些 bug，改成固定時間步長、可以指定亂數種子，讓障礙物更多變（不同高度的鳥、隨機間距、同時好幾個障礙物），
 並包了一層 Gymnasium 環境，可以直接拿 Stable-Baselines3 之類的工具來訓練。鍵盤一樣可以正常遊玩。
 專案裡沒有訓練好的模型，只有環境、一個規則式 bot 當比較基準，跟一個訓練範例腳本；
-訓練好的 AI 放在 [train_ai_dino](https://github.com/thalia-cs/train_ai_dino)。
+訓練好的 AI 放在另外兩個 repo：[train_ai_dino](https://github.com/thalia-cs/train_ai_dino)（跟老師學的）和
+[train_ai_dino_rl](https://github.com/thalia-cs/train_ai_dino_rl)（強化學習）。
 
 ## Setup
 
@@ -165,15 +168,18 @@ rule bot  :  4858.6 steps on average
 ```
 
 So PPO learns to clear a fair number of obstacles but is nowhere near the
-rule bot yet. Plenty of room to play with. (What did beat the rule bot was
-imitation learning, in [train_ai_dino](https://github.com/thalia-cs/train_ai_dino).)
+rule bot with this script. PPO can get past it though, see below.
 
 One thing I learned the hard way: use `frame_skip`.
 `gym.make("ChromeDino-v0", frame_skip=4)` repeats each action for 4 game steps.
 Without it, a jump takes ~22 decisions to play out, and both PPO (1.5M steps)
-and DQN (300k steps) stayed stuck at around 100 steps. The observations aren't
-the problem: a small network trained to copy the rule bot from the same
-observations clears 3,000 steps fine.
+and DQN (300k steps) stayed stuck at around 100 steps.
+
+Later I found out that the scale of the observations matters even more.
+A low bird and a high bird look almost the same to the network. Rescaling the
+numbers and showing it the last 3 frames got PPO past the rule bot. The whole
+story is in
+[train_ai_dino_rl](https://github.com/thalia-cs/train_ai_dino_rl).
 
 If you don't want Gymnasium at all, `dino_env.DinoEnv` has the same
 `reset()` / `step()` API with plain Python lists and only needs pygame.
